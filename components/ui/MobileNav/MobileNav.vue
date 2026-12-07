@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { isMobileNavGroup } from '../MobileNav/types';
+import { useSheetDrag } from '../PopupBox/sheet-drag';
 import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher.vue';
 import type { MobileNavEntry, MobileNavLink, MobileNavMeta } from '../MobileNav/types';
 
@@ -35,6 +36,12 @@ const props = withDefaults(
     /** The footer's theme pill, relocated with the rest of its slots. */
     themeSwitcher?: boolean;
     themeLabel?: string;
+    /** The tab that opens the sheet. */
+    moreLabel?: string;
+    /** The sheet's heading. */
+    menuLabel?: string;
+    /** Accessible name of the tab bar landmark. */
+    navLabel?: string;
   }>(),
   {
     maxTabs: 3,
@@ -49,6 +56,9 @@ const props = withDefaults(
     isActive: undefined,
     themeSwitcher: false,
     themeLabel: 'theme',
+    moreLabel: 'More',
+    menuLabel: 'Menu',
+    navLabel: 'Primary',
   },
 );
 
@@ -81,6 +91,9 @@ const isSheetOpen = ref(false);
 const closeSheet = () => {
   isSheetOpen.value = false;
 };
+
+const sheet = ref<HTMLElement | null>(null);
+useSheetDrag(sheet, closeSheet);
 
 const onKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') closeSheet();
@@ -120,7 +133,7 @@ const hasMeta = computed(
 <template>
   <nav
     class="hm-tabbar"
-    aria-label="Primary"
+    :aria-label="navLabel"
   >
     <NuxtLink
       v-for="tab in tabs"
@@ -140,7 +153,7 @@ const hasMeta = computed(
       aria-haspopup="menu"
       @click="isSheetOpen = !isSheetOpen"
     >
-      <span class="hm-tabbar__label">More</span>
+      <span class="hm-tabbar__label">{{ moreLabel }}</span>
     </button>
   </nav>
 
@@ -150,10 +163,11 @@ const hasMeta = computed(
     @click.self="closeSheet"
   >
     <div
+      ref="sheet"
       class="hm-modal"
       role="menu"
     >
-      <div class="hm-modal__title">Menu</div>
+      <div class="hm-modal__title">{{ menuLabel }}</div>
 
       <div class="hm-navsheet__list">
         <NuxtLink

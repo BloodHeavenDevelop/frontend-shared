@@ -46,6 +46,10 @@ const props = withDefaults(
     themeLabel?: string;
     /** Tabs on the phone bar before "More". */
     maxTabs?: number;
+    /** Phone tab bar: the "More" tab, the sheet's heading, the bar's accessible name. */
+    moreLabel?: string;
+    menuLabel?: string;
+    mobileNavLabel?: string;
   }>(),
   {
     homeTo: '/',
@@ -62,6 +66,9 @@ const props = withDefaults(
     themeSwitcher: true,
     themeLabel: 'theme',
     maxTabs: 3,
+    moreLabel: 'More',
+    menuLabel: 'Menu',
+    mobileNavLabel: 'Primary',
   },
 );
 
@@ -156,6 +163,9 @@ const mobileMeta = computed<AppMeta>(() => ({
       :offline-label="offlineLabel"
       :theme-switcher="themeSwitcher"
       :theme-label="themeLabel"
+      :more-label="moreLabel"
+      :menu-label="menuLabel"
+      :nav-label="mobileNavLabel"
       @sign-out="emit('sign-out')"
     >
       <template

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+
+import { DEFAULT_PAGINATION_LABELS } from '../types';
+import type { PaginationLabels } from '../types';
+
 interface Props {
   total: number;
   pageSize: number;
@@ -7,9 +12,13 @@ interface Props {
    * so seven 44px targets still fit inside a 360px viewport's gutters.
    */
   compact?: boolean;
+  /** Words for the icon-only buttons; `<UiTable>` passes its `labels` through. */
+  labels?: Partial<PaginationLabels>;
 }
 
-const { total, pageSize, compact = false } = defineProps<Props>();
+const { total, pageSize, compact = false, labels = {} } = defineProps<Props>();
+
+const text = computed<PaginationLabels>(() => ({ ...DEFAULT_PAGINATION_LABELS, ...labels }));
 
 const currentPage = defineModel<number>({ default: 1 });
 
@@ -63,6 +72,7 @@ const onPrevious = () => {
       class="hm-pg-btn"
       :class="{ 'hm-pg-btn--disabled': currentPage === 1 }"
       :disabled="currentPage === 1"
+      :aria-label="text.firstPage"
       @click="onFirst"
     >
       <UiAppIcon
@@ -76,6 +86,7 @@ const onPrevious = () => {
       class="hm-pg-btn"
       :class="{ 'hm-pg-btn--disabled': currentPage === 1 }"
       :disabled="currentPage === 1"
+      :aria-label="text.previousPage"
       @click="onPrevious"
     >
       <UiAppIcon
@@ -90,6 +101,8 @@ const onPrevious = () => {
       :key="page"
       class="hm-pg-btn hm-pg-btn--num"
       :class="{ 'hm-pg-btn--active': currentPage === page }"
+      :aria-label="`${text.page} ${page}`"
+      :aria-current="currentPage === page ? 'page' : undefined"
       @click="onPage(page)"
     >
       {{ page }}
@@ -99,6 +112,7 @@ const onPrevious = () => {
       class="hm-pg-btn"
       :class="{ 'hm-pg-btn--disabled': currentPage === totalPages }"
       :disabled="currentPage === totalPages"
+      :aria-label="text.nextPage"
       @click="onNext"
     >
       <UiAppIcon
@@ -113,6 +127,7 @@ const onPrevious = () => {
       class="hm-pg-btn"
       :class="{ 'hm-pg-btn--disabled': currentPage === totalPages }"
       :disabled="currentPage === totalPages"
+      :aria-label="text.lastPage"
       @click="onLast"
     >
       <UiAppIcon

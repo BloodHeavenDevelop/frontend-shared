@@ -96,6 +96,12 @@ it the 30 px toolbar control.
 `reset-filters`; `resetFiltersLabel` carries the app's translation. A reset keeps the
 rows-per-page choice — it is the visitor's, not a filter.
 
+Every other word `Table` renders — the search placeholder, the toolbar and resize
+titles, the phone "Sort by" row and its direction button, "Rows per page", the
+`Showing {from} to {to} ({total} total)` line and the pager's button names — comes from
+`labels` (`Partial<TableLabels>`, `components/ui/Table/types.ts`; English defaults in
+`DEFAULT_TABLE_LABELS`). Pass only the keys the app translates.
+
 `composables/` — cross-app composables whose only dependency is a backend contract
 shared by the whole platform (not the design system, but equally duplicated
 otherwise). They are auto-imported in every consumer just like the components.
@@ -237,7 +243,10 @@ is a per-browser preference, not an account setting: a `bh-theme` cookie on the
 platform's parent domain (so one pick follows the user across `*.bh.localhost` /
 `*.bloodheaven.nexus`) plus `localStorage` as the fallback. The layer's `nuxt.config.ts`
 inlines a tiny boot script into every page's `<head>` that puts the stored theme on
-`<html>` before the first paint — the apps need no wiring for it. `setTheme` also moves
+`<html>` before the first paint — the apps need no wiring for it. The same script writes
+the theme's `themeColor` (its `--hm-bg`, repeated in `theme/registry.ts`) into
+`<meta name="theme-color">`, so a phone's browser bar matches the palette; `setTheme`
+updates it. An app must not ship its own `theme-color` meta. `setTheme` also moves
 `@nuxtjs/color-mode` (Nuxt UI's) to the theme's scheme, so the `dark` class on `<html>`
 follows the palette.
 
@@ -281,8 +290,8 @@ fills it with data, elements and buttons. `layouts/default.vue` is:
 and dropdown groups `{ label, items }`, either with `dividerBefore: true` to draw a divider
 in front of it. `buildSha` may be the full hash (it is cut to 7). `isActive` overrides the
 "path or a sub-path" match; `profileTo` replaces `profileUrl` on the auth surface itself;
-`profileLabel`, `signOutLabel`, `onlineLabel`, `offlineLabel`, `themeLabel` carry the
-app's translations; `:theme-switcher="false"` hides the pill.
+`profileLabel`, `signOutLabel`, `onlineLabel`, `offlineLabel`, `themeLabel`, and for the
+phone tab bar `moreLabel`, `menuLabel`, `mobileNavLabel`, carry the app's translations; `:theme-switcher="false"` hides the pill.
 
 Slots for what data cannot express — `logo`, `header-left` (after the logo: a project
 switcher), `header-center` (between logo and nav: a one-off call to action),

@@ -970,14 +970,16 @@ input.hm-input:not(.hm-controls-search):not(.hm-input--toolbar),
   border: 1px solid var(--hm-border);
   border-radius: 14px;
   padding: 24px;
-  width: 520px;
+  /* <UiPopupBox> sets `--hm-modal-width` from its `box-width` prop. A custom
+     property (not an inline `width`) so the phone sheet below can still win. */
+  width: var(--hm-modal-width, 520px);
   max-width: 90vw;
   max-height: 90vh;
   overflow-y: auto;
 }
 
 .hm-modal--sm {
-  width: 380px;
+  width: var(--hm-modal-width, 380px);
 }
 
 .hm-modal__title {
@@ -1605,30 +1607,6 @@ input.hm-input:not(.hm-controls-search):not(.hm-input--toolbar),
   opacity: 0.5;
 }
 
-/* === Pagination === */
-.hm-pagination-btn {
-  padding: 6px 12px;
-  background: var(--hm-surface);
-  border: 1px solid var(--hm-border);
-  border-radius: 6px;
-  font-size: 12px;
-  color: var(--hm-text);
-  cursor: pointer;
-  transition: all 0.15s;
-  font-family: var(--hm-font-body);
-}
-
-.hm-pagination-btn--active {
-  background: var(--hm-accent);
-  color: var(--hm-on-accent);
-  border-color: var(--hm-accent);
-}
-
-.hm-pagination-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
 /* === Page Title (manifest § 3.2 / § 18.3) ===
    The one <h1> at the top of the canvas. Colour is inherited on purpose: a page that
    colours its title by state (a health verdict) keeps a Tailwind text-* utility working. */
@@ -1757,6 +1735,16 @@ input.hm-input:not(.hm-controls-search):not(.hm-input--toolbar),
 @keyframes hm-fill-in {
   from {
     width: 0;
+  }
+}
+
+/* § M21 — reduced motion. The status-dot pulse is decoration and stops; the
+   spinner (§ 17.1) and the toast countdown (§ 15.3) carry information and keep
+   running. Sheets and toasts drop their slide in the components themselves. */
+@media (prefers-reduced-motion: reduce) {
+  .hm-dot--ok,
+  .hm-dot--error {
+    animation: none;
   }
 }
 
@@ -2097,6 +2085,18 @@ select:-webkit-autofill:focus {
     align-items: flex-end;
   }
 
+  /* <UiPopupContainer> draws its own backdrop rather than .hm-modal-overlay, so
+     the same sheet geometry goes onto its hooks: pinned to the bottom edge with
+     no gap, and the slot as wide as the viewport so the sheet can be too. */
+  .hm-popup-layer {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .hm-popup-slot {
+    width: 100%;
+  }
+
   .hm-modal,
   .hm-modal--sm {
     width: 100%;
@@ -2129,6 +2129,9 @@ select:-webkit-autofill:focus {
     left: 16px;
     right: 16px;
     bottom: calc(var(--hm-tabbar-height) + var(--hm-safe-bottom) + 8px);
+    /* Width comes from left/right; the desktop `w-full` would add both insets
+       on top of 100% and push the stack 32px past the right edge. */
+    width: auto;
     max-width: none;
   }
 
@@ -2136,13 +2139,15 @@ select:-webkit-autofill:focus {
     padding: 32px 16px;
   }
 
-  .hm-pagination-btn {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
   .hm-monitor-badge {
     min-height: 44px;
+  }
+
+  /* § M21 — the theme pill is the one tappable pill, and on a phone it sits in the
+     nav sheet's status row: give it the touch floor, keep the pill look. */
+  .hm-theme-switch {
+    min-height: var(--hm-touch-min);
+    padding: 0 14px;
   }
 
   /* § M11 / M13 / M16 — the multi-select follows the toolbar search: touch height and

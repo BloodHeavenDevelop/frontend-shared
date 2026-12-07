@@ -5,7 +5,8 @@ import type { RouteLocationRaw } from 'vue-router';
 import { NuxtLink } from '#components';
 import FormSelect from '../FormSelect/FormSelect.vue';
 import Pagination from '../Table/Pagination/Pagination.vue';
-import type { TableColumn } from '../Table/types';
+import { DEFAULT_TABLE_LABELS } from '../Table/types';
+import type { TableColumn, TableLabels } from '../Table/types';
 import { useTableColumnPreferences } from '~/composables/use-table-column-preferences';
 
 const props = withDefaults(
@@ -33,6 +34,8 @@ const props = withDefaults(
      */
     hasActiveFilters?: boolean;
     resetFiltersLabel?: string;
+    /** The table's own words, for the app's i18n — see `TableLabels`. */
+    labels?: Partial<TableLabels>;
   }>(),
   {
     rows: () => [],
@@ -48,7 +51,17 @@ const props = withDefaults(
     tableTitle: undefined,
     hasActiveFilters: false,
     resetFiltersLabel: 'Reset filters',
+    labels: () => ({}),
   },
+);
+
+const text = computed<TableLabels>(() => ({ ...DEFAULT_TABLE_LABELS, ...props.labels }));
+
+const showingText = computed(() =>
+  text.value.showing
+    .replace('{from}', String((props.page - 1) * props.rowsPerPage + 1))
+    .replace('{to}', String(Math.min(props.page * props.rowsPerPage, props.itemsCount)))
+    .replace('{total}', String(props.itemsCount)),
 );
 
 const emit = defineEmits<{
@@ -395,7 +408,8 @@ const refreshTableData = () => {
             :value="globalSearch"
             type="text"
             class="hm-input hm-controls-search"
-            placeholder="Search..."
+            :placeholder="text.search"
+            :aria-label="text.search"
             @input="emit('update:globalSearch', ($event.target as HTMLInputElement).value)"
           />
           <slot name="controls-left" />
@@ -414,7 +428,8 @@ const refreshTableData = () => {
           <UiIconButton
             v-if="props.tableDataKey"
             variant="toolbar"
-            title="Refresh table"
+            :title="text.refresh"
+            :aria-label="text.refresh"
             @click="refreshTableData"
           >
             <UiAppIcon
@@ -430,7 +445,8 @@ const refreshTableData = () => {
           <UiIconButton
             v-if="props.isCsvDownload"
             variant="toolbar"
-            title="Download CSV"
+            :title="text.downloadCsv"
+            :aria-label="text.downloadCsv"
             @click="emit('download-csv')"
           >
             <UiAppIcon
@@ -514,7 +530,7 @@ const refreshTableData = () => {
                   v-if="preferencesId"
                   class="grid-cell__resizer"
                   :class="{ 'grid-cell__resizer--active': resizingState?.key === column.key }"
-                  title="Drag to resize"
+                  :title="text.resizeColumn"
                   @pointerdown="onResizeStart($event, column)"
                   @click.stop
                 />
@@ -528,7 +544,8 @@ const refreshTableData = () => {
                     type="button"
                     class="hm-column-toggle-btn"
                     :class="{ 'hm-column-toggle-btn--active': columnMenuOpen }"
-                    title="Toggle columns"
+                    :title="text.toggleColumns"
+                    :aria-label="text.toggleColumns"
                     aria-haspopup="menu"
                     :aria-expanded="columnMenuOpen"
                     @click.stop="onColumnMenuToggle"
@@ -602,7 +619,7 @@ const refreshTableData = () => {
                   variant="custom"
                   class="mr-2 !w-[18px] !h-[18px] shrink-0 !p-0 rounded"
                   :aria-expanded="isRowExpanded(row.id as string | number)"
-                  aria-label="Toggle row"
+                  :aria-label="text.toggleRow"
                   @click.stop.prevent="toggleRowExpanded(row.id as string | number)"
                 >
                   <UiAppIcon
@@ -648,7 +665,8 @@ const refreshTableData = () => {
             class="hm-msort__select"
             :model-value="sortBy"
             :options="sortOptions"
-            placeholder="Sort by"
+            :placeholder="text.sortBy"
+            :aria-label="text.sortBy"
             filter
             @update:model-value="onMobileSortChange"
           />
@@ -656,7 +674,7 @@ const refreshTableData = () => {
             type="button"
             class="hm-btn hm-btn--neutral hm-msort__dir"
             :disabled="!sortBy"
-            :aria-label="`Sort ${sortDirection === 'asc' ? 'descending' : 'ascending'}`"
+            :aria-label="sortDirection === 'asc' ? text.sortDescending : text.sortAscending"
             @click="toggleSortDirection"
           >
             {{ sortDirection === 'asc' ? '↑' : '↓' }}
@@ -707,24 +725,20 @@ const refreshTableData = () => {
       >
         <div class="hm-pagination-info">
           <div class="hm-pagination-rows">
-            <label>Rows per page:</label>
+            <label>{{ text.rowsPerPage }}:</label>
             <!-- The same select as everywhere else, at the 32px of the page buttons and
                  a width that does not jump between "10" and "100". -->
             <FormSelect
               class="hm-pager-size"
               :model-value="rowsPerPage"
               :options="pageRowsOptions"
-              placeholder="Rows"
-              aria-label="Rows per page"
+              :placeholder="text.rows"
+              :aria-label="text.rowsPerPage"
               @update:model-value="onRowsPerPageChange"
             />
           </div>
 
-          <span>
-            Showing {{ (page - 1) * rowsPerPage + 1 }} to
-            {{ Math.min(page * rowsPerPage, props.itemsCount) }} ({{ props.itemsCount }}
-            total)
-          </span>
+          <span>{{ showingText }}</span>
         </div>
         <Pagination
           v-if="itemsCount > rowsPerPage"
@@ -732,6 +746,7 @@ const refreshTableData = () => {
           :page-size="rowsPerPage"
           :total="itemsCount ?? 0"
           :compact="isMobile"
+          :labels="text"
           @update:model-value="onPageChange"
         />
       </div>

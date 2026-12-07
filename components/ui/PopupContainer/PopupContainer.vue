@@ -56,8 +56,11 @@ const handleBackdropClick = (popupId: string) => {
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
       >
+        <!-- `hm-popup-layer` / `hm-popup-slot` are the hooks the design system uses to
+             turn the centred modal into a bottom sheet below 768 px (mobility § M14);
+             desktop geometry stays in the utilities. -->
         <div
-          class="absolute inset-0 flex items-center justify-center w-full h-full max-h-screen py-5 mx-auto overflow-auto bg-(--hm-overlay) backdrop-blur-[4px]"
+          class="hm-popup-layer absolute inset-0 flex items-center justify-center w-full h-full max-h-screen py-5 mx-auto overflow-auto bg-(--hm-overlay) backdrop-blur-[4px]"
           @click.self="handleBackdropClick(popup.id)"
         >
           <Transition
@@ -69,7 +72,10 @@ const handleBackdropClick = (popupId: string) => {
             leave-from-class="opacity-100 translate-y-0 scale-100"
             leave-to-class="opacity-0 translate-y-2 scale-95"
           >
-            <div :key="`modal-${popup.id}`">
+            <div
+              :key="`modal-${popup.id}`"
+              class="hm-popup-slot"
+            >
               <component
                 :is="getPopupComponent(popup.key)"
                 :key="popup.id"

@@ -68,4 +68,10 @@ const { toasts, remove } = useToasts();
   transform: translateX(100%);
   opacity: 0;
 }
+@media (prefers-reduced-motion: reduce) {
+  .list-enter-active,
+  .list-leave-active {
+    transition: none;
+  }
+}
 </style>

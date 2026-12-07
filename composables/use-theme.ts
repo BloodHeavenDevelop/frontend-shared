@@ -5,6 +5,7 @@ import {
   THEMES,
   THEME_COOKIE_MAX_AGE,
   THEME_STORAGE_KEY,
+  applyThemeColor,
   isThemeId,
   themeCookieDomain,
 } from '../theme/registry';
@@ -71,6 +72,7 @@ export function useTheme() {
     theme.value = id;
     if (!import.meta.client) return;
     document.documentElement.setAttribute('data-theme', id);
+    applyThemeColor(id);
     persistTheme(id);
     syncColorMode(id);
   };

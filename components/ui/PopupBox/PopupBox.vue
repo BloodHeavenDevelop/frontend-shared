@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+
+import { useSheetDrag } from '../PopupBox/sheet-drag';
+
 interface Props {
   title?: string;
   isUnclosable?: boolean;
@@ -6,7 +10,7 @@ interface Props {
   showHead?: boolean;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   title: '',
   isUnclosable: false,
   boxWidth: '520px',
@@ -20,12 +24,21 @@ const emit = defineEmits<{
 function onClose(): void {
   emit('close');
 }
+
+// On a phone the box is a bottom sheet; its handle drags it closed (§ M14) unless
+// the popup cannot be dismissed at all.
+const sheet = ref<HTMLElement | null>(null);
+useSheetDrag(sheet, onClose, () => !props.isUnclosable);
 </script>
 
 <template>
+  <!-- The width goes through `--hm-modal-width`, not an inline `width`: an inline
+       width beats every stylesheet rule, so the phone bottom sheet (mobility § M14)
+       could never take the full viewport width. -->
   <div
-    class="hm-modal relative text-left rtl:text-right flex flex-col pb-0 mt-auto sm:mt-0"
-    :style="{ width: boxWidth }"
+    ref="sheet"
+    class="hm-modal relative text-left rtl:text-right flex flex-col pb-0"
+    :style="{ '--hm-modal-width': boxWidth }"
   >
     <div
       v-if="showHead"
