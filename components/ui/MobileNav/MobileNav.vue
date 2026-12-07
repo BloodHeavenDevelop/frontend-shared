@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { isMobileNavGroup } from '../MobileNav/types';
 import { useSheetDrag } from '../PopupBox/sheet-drag';
+import DesignSwitcher from '../DesignSwitcher/DesignSwitcher.vue';
 import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher.vue';
 import type { MobileNavEntry, MobileNavLink, MobileNavMeta } from '../MobileNav/types';
 
@@ -36,6 +37,9 @@ const props = withDefaults(
     /** The footer's theme pill, relocated with the rest of its slots. */
     themeSwitcher?: boolean;
     themeLabel?: string;
+    /** The footer's design pill, relocated the same way. */
+    designSwitcher?: boolean;
+    designLabel?: string;
     /** The tab that opens the sheet. */
     moreLabel?: string;
     /** The sheet's heading. */
@@ -56,6 +60,8 @@ const props = withDefaults(
     isActive: undefined,
     themeSwitcher: false,
     themeLabel: 'theme',
+    designSwitcher: false,
+    designLabel: 'design',
     moreLabel: 'More',
     menuLabel: 'Menu',
     navLabel: 'Primary',
@@ -126,6 +132,7 @@ const onSignOut = () => {
 const hasMeta = computed(
   () =>
     props.themeSwitcher ||
+    props.designSwitcher ||
     (!!props.meta && (!!props.meta.version || !!props.meta.env || props.meta.online !== undefined)),
 );
 </script>
@@ -260,6 +267,10 @@ const hasMeta = computed(
           >
             env: {{ meta.env }}
           </span>
+          <DesignSwitcher
+            v-if="designSwitcher"
+            :label="designLabel"
+          />
           <ThemeSwitcher
             v-if="themeSwitcher"
             :label="themeLabel"

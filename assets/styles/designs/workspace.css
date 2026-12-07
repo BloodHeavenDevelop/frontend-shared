@@ -1,0 +1,716 @@
+/* ============================================
+   Design: Workspace — a calm product back-office
+   ============================================
+
+   The second design next to Terminal (the default, which is `hm-base.css` itself).
+   A design is the "what the page is made of" axis; the palette (`themes/*.css`) is
+   the other one, and any design works with any palette — so nothing here names a
+   colour: every colour is a `--hm-*` palette token or a `color-mix` of one.
+
+   What Workspace changes:
+     - the shell — a left sidebar with the navigation and the footer's status, a
+       slim top bar, no viewport bezel, no grid overlay (`designs/workspace/App*.vue`
+       render the markup, the `.hm-ws-*` rules below lay it out);
+     - geometry and type — a sans-serif stack, sentence-case labels instead of
+       tracked-out capitals, larger radii, soft shadows instead of glows;
+     - the `.hm-*` primitives the applications use directly in their pages
+       (cards, stat cards, tables, inputs, forms, modals, banners, pills …) — each
+       override is scoped to `:root[data-design='workspace']`, which also out-ranks
+       a component's scoped (`[data-v-…]`) rule of the same class.
+
+   Components that need different markup, not just different rules, have their own
+   implementation in `designs/workspace/` (see `theme/design-component.ts`).
+
+   Every desktop override here also wins over `hm-base.css`'s phone block (higher
+   specificity), so the phone values a rule needs are restated in the `@media`
+   block at the end of this file.
+   ============================================ */
+
+:root[data-design='workspace'] {
+  /* Geometry of the design — read by `designs/workspace/*.vue` and the rules below. */
+  --hm-ws-radius-sm: 8px;
+  --hm-ws-radius-md: 12px;
+  --hm-ws-radius-lg: 16px;
+  --hm-ws-shadow-sm: 0 1px 2px color-mix(in srgb, var(--hm-shadow) 12%, transparent);
+  --hm-ws-shadow-md:
+    0 1px 2px color-mix(in srgb, var(--hm-shadow) 10%, transparent),
+    0 4px 12px color-mix(in srgb, var(--hm-shadow) 10%, transparent);
+  --hm-ws-shadow-lg: 0 12px 32px color-mix(in srgb, var(--hm-shadow) 25%, transparent);
+  --hm-ws-sidebar-width: 248px;
+  --hm-ws-sidebar-collapsed: 64px;
+  --hm-ws-topbar-height: 56px;
+
+  /* A product UI reads in a proportional face whatever the palette says. Unlayered,
+     so it wins over the palette's `@layer base` block. */
+  --hm-font-body:
+    -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --hm-font-display:
+    -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --hm-control-height: 36px;
+}
+
+/* === Page frame === */
+:root[data-design='workspace'] body {
+  border-width: 0;
+}
+
+:root[data-design='workspace'] .hm-grid-bg {
+  display: none;
+}
+
+/* === Shell (designs/workspace/AppLayout.vue) ===
+   `.hm-page.hm-ws-shell`: this file is imported before `.hm-page`'s own rule, so the
+   row direction needs the extra class to win. */
+.hm-page.hm-ws-shell {
+  flex-direction: row;
+  min-height: 100dvh;
+}
+
+.hm-ws-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--hm-ws-sidebar-width);
+  width: var(--hm-ws-sidebar-width);
+  height: 100dvh;
+  padding: 16px 12px 12px;
+  gap: 16px;
+  background: var(--hm-surface);
+  border-right: 1px solid var(--hm-border);
+  transition:
+    width 0.2s,
+    flex-basis 0.2s;
+}
+
+.hm-ws-shell--collapsed .hm-ws-sidebar {
+  flex-basis: var(--hm-ws-sidebar-collapsed);
+  width: var(--hm-ws-sidebar-collapsed);
+}
+
+.hm-ws-sidebar__head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hm-ws-sidebar__brand,
+.hm-ws-topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px;
+  font-family: var(--hm-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hm-text);
+  text-decoration: none;
+}
+
+.hm-ws-sidebar__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--hm-ws-radius-sm);
+  background: var(--hm-accent);
+  color: var(--hm-on-accent);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hm-ws-sidebar__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Whatever an app puts in `header-left` (a project switcher) takes the column. */
+.hm-ws-sidebar__left > * {
+  width: 100% !important;
+}
+
+.hm-ws-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.hm-ws-sidebar__divider {
+  height: 1px;
+  margin: 8px 8px;
+  background: var(--hm-border);
+}
+
+.hm-ws-navlink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--hm-ws-radius-sm);
+  background: transparent;
+  font-family: var(--hm-font-body);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  color: var(--hm-muted);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.hm-ws-navlink:hover {
+  background: color-mix(in srgb, var(--hm-text) 5%, transparent);
+  color: var(--hm-text);
+}
+
+.hm-ws-navlink--active {
+  background: color-mix(in srgb, var(--hm-accent) 12%, transparent);
+  color: var(--hm-accent);
+}
+
+.hm-ws-navlink--within {
+  color: var(--hm-text);
+}
+
+.hm-ws-navlink--nested {
+  padding-left: 22px;
+  font-size: 13px;
+}
+
+.hm-ws-navlink__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-ws-navlink__initial {
+  display: none;
+}
+
+.hm-ws-navgroup__chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+
+.hm-ws-navgroup__toggle[aria-expanded='true'] .hm-ws-navgroup__chevron {
+  transform: rotate(90deg);
+}
+
+.hm-ws-navgroup__items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.hm-ws-sidebar__collapse {
+  position: absolute;
+  top: 22px;
+  right: -12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--hm-border);
+  border-radius: 999px;
+  background: var(--hm-surface);
+  color: var(--hm-muted);
+  cursor: pointer;
+  box-shadow: var(--hm-ws-shadow-sm);
+}
+
+.hm-ws-sidebar__collapse:hover {
+  color: var(--hm-text);
+}
+
+.hm-ws-sidebar__collapse svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Collapsed: brand mark and entry initials only. */
+.hm-ws-shell--collapsed .hm-ws-sidebar__title,
+.hm-ws-shell--collapsed .hm-ws-sidebar__left,
+.hm-ws-shell--collapsed .hm-ws-navlink__label,
+.hm-ws-shell--collapsed .hm-ws-navgroup,
+.hm-ws-shell--collapsed .hm-ws-sidebar__foot,
+.hm-ws-shell--collapsed .hm-ws-sidebar__divider {
+  display: none;
+}
+
+.hm-ws-shell--collapsed .hm-ws-navlink {
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.hm-ws-shell--collapsed .hm-ws-navlink__initial {
+  display: inline;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hm-ws-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* === Top bar (designs/workspace/AppHeader.vue) === */
+.hm-ws-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--hm-ws-topbar-height);
+  padding: 8px 32px;
+  background: color-mix(in srgb, var(--hm-bg) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hm-border);
+}
+
+.hm-ws-topbar__left,
+.hm-ws-topbar__nav,
+.hm-ws-topbar__account,
+.hm-ws-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hm-ws-topbar__center {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Inside the shell the sidebar already shows the brand. */
+.hm-ws-shell .hm-ws-topbar__brand {
+  display: none;
+}
+
+.hm-ws-tab {
+  padding: 6px 12px;
+  border-radius: var(--hm-ws-radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--hm-muted);
+  text-decoration: none;
+}
+
+.hm-ws-tab:hover {
+  color: var(--hm-text);
+  background: color-mix(in srgb, var(--hm-text) 5%, transparent);
+}
+
+.hm-ws-tab--active {
+  color: var(--hm-accent);
+}
+
+.hm-ws-account {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hm-border);
+  border-radius: 999px;
+  background: var(--hm-surface);
+  font-family: var(--hm-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hm-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hm-ws-account:hover {
+  border-color: color-mix(in srgb, var(--hm-accent) 50%, var(--hm-border));
+}
+
+.hm-ws-account--signout {
+  border-color: transparent;
+  background: transparent;
+  color: var(--hm-muted);
+}
+
+.hm-ws-account--signout:hover {
+  color: var(--hm-error);
+  border-color: transparent;
+}
+
+/* === Footer (designs/workspace/AppFooter.vue) === */
+.hm-ws-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 32px;
+  border-top: 1px solid var(--hm-border);
+  font-family: var(--hm-font-body);
+  font-size: 12px;
+  color: var(--hm-muted);
+}
+
+.hm-ws-footer__status,
+.hm-ws-footer__switchers,
+.hm-ws-footer__build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hm-ws-footer__online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* In the sidebar foot the footer stacks: status, switchers, build line. */
+.hm-ws-sidebar__foot {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px 4px 0;
+}
+
+.hm-ws-sidebar__foot .hm-ws-footer__switchers {
+  order: 1;
+}
+
+.hm-ws-sidebar__foot .hm-ws-footer__build {
+  order: 2;
+  font-size: 11px;
+}
+
+/* === Canvas === */
+:root[data-design='workspace'] .hm-canvas {
+  padding: 28px 32px 48px;
+  gap: 24px;
+}
+
+/* === Typography primitives === */
+:root[data-design='workspace'] .hm-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+:root[data-design='workspace'] .hm-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hm-text);
+}
+
+:root[data-design='workspace'] .hm-section-title::after {
+  display: none;
+}
+
+/* === Cards === */
+:root[data-design='workspace'] .hm-card,
+:root[data-design='workspace'] .hm-stat-card {
+  border-radius: var(--hm-ws-radius-md);
+  box-shadow: var(--hm-ws-shadow-md);
+}
+
+:root[data-design='workspace'] .hm-stat-card {
+  padding: 18px 20px;
+}
+
+:root[data-design='workspace'] .hm-stat-card__label {
+  font-family: var(--hm-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-design='workspace'] .hm-stat-card__value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+:root[data-design='workspace'] .hm-card-accent {
+  height: 3px;
+}
+
+/* === Pills, badges, dots === */
+:root[data-design='workspace'] .hm-pill {
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-design='workspace'] .hm-badge {
+  border: none;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* No glow: a status dot is a flat disc in a product UI. */
+:root[data-design='workspace'] .hm-dot--ok,
+:root[data-design='workspace'] .hm-dot--error {
+  box-shadow: none;
+}
+
+/* === Nav links (still used by pages and teleported header actions) === */
+:root[data-design='workspace'] .hm-nav-link {
+  border-radius: var(--hm-ws-radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* === Raw `.hm-btn` (pages that use the class without <UiButton>) === */
+:root[data-design='workspace'] .hm-btn {
+  height: 34px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+:root[data-design='workspace'] .hm-btn--sm {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+:root[data-design='workspace'] .hm-btn--primary {
+  box-shadow: var(--hm-ws-shadow-sm);
+}
+
+:root[data-design='workspace'] .action-btn {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* === Tables (`.hm-table` and <UiTable>) === */
+:root[data-design='workspace'] .hm-table-wrap,
+:root[data-design='workspace'] .hm-table-container {
+  border-radius: var(--hm-ws-radius-md);
+  box-shadow: var(--hm-ws-shadow-md);
+}
+
+:root[data-design='workspace'] .hm-table-container {
+  padding: 16px 0 0;
+}
+
+:root[data-design='workspace'] .hm-table-container .hm-controls-bar {
+  padding: 0 16px;
+}
+
+:root[data-design='workspace'] .hm-table th,
+:root[data-design='workspace'] .hm-table-container .grid-row--header {
+  background: color-mix(in srgb, var(--hm-text) 3%, transparent);
+}
+
+:root[data-design='workspace'] .hm-table th,
+:root[data-design='workspace'] .hm-th-label {
+  font-family: var(--hm-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-design='workspace'] .hm-table th,
+:root[data-design='workspace'] .hm-table td {
+  padding: 9px 16px;
+}
+
+:root[data-design='workspace'] .hm-table td {
+  font-size: 14px;
+}
+
+:root[data-design='workspace'] .hm-table tbody tr:hover {
+  background: color-mix(in srgb, var(--hm-text) 3%, transparent);
+}
+
+:root[data-design='workspace'] .hm-pagination-bar {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+:root[data-design='workspace'] .hm-mcard {
+  border-radius: var(--hm-ws-radius-sm);
+}
+
+:root[data-design='workspace'] .hm-mcard__label {
+  font-family: var(--hm-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* === Inputs & forms === */
+:root[data-design='workspace'] .hm-input,
+:root[data-design='workspace'] .hm-textarea {
+  background: var(--hm-surface);
+  border-radius: var(--hm-ws-radius-sm);
+  font-size: 14px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+:root[data-design='workspace'] .hm-input:focus,
+:root[data-design='workspace'] .hm-textarea:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-accent) 20%, transparent);
+}
+
+:root[data-design='workspace'] .hm-input--toolbar,
+:root[data-design='workspace'] .hm-controls-search {
+  height: 34px;
+}
+
+:root[data-design='workspace'] .hm-form-label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hm-text);
+}
+
+:root[data-design='workspace'] .hm-form-hint,
+:root[data-design='workspace'] .hm-form-error {
+  font-size: 12px;
+}
+
+/* === Modals === */
+:root[data-design='workspace'] .hm-modal {
+  border-radius: var(--hm-ws-radius-lg);
+  box-shadow: var(--hm-ws-shadow-lg);
+}
+
+:root[data-design='workspace'] .hm-modal__title,
+:root[data-design='workspace'] .hm-modal-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+:root[data-design='workspace'] .hm-modal__footer {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* === Banners, empty states === */
+:root[data-design='workspace'] .hm-banner {
+  border-radius: var(--hm-ws-radius-sm);
+  font-size: 13px;
+}
+
+:root[data-design='workspace'] .hm-empty-state {
+  font-size: 14px;
+}
+
+/* === Floating surfaces (dropdowns, column menu) === */
+:root[data-design='workspace'] .hm-column-menu {
+  border-radius: var(--hm-ws-radius-md);
+  box-shadow: var(--hm-ws-shadow-lg);
+}
+
+/* ============================================================
+   Phone (≤ 768px) — DESIGN_MANIFEST_MOBILITY.md applies to Workspace too: the
+   sidebar goes, the top bar keeps brand + page actions, <UiMobileNav>'s tab bar
+   and sheet take the navigation, the footer's content lives in the sheet.
+   ============================================================ */
+@media (max-width: 768px) {
+  :root[data-design='workspace'] {
+    --hm-control-height: 48px;
+  }
+
+  .hm-ws-sidebar {
+    display: none;
+  }
+
+  .hm-ws-shell .hm-ws-topbar__brand {
+    display: inline-flex;
+  }
+
+  .hm-ws-topbar {
+    padding: 8px 16px;
+  }
+
+  /* Same rule as terminal § M4.1: the top bar sheds everything but the brand and the
+     page-actions target, which must stay in the DOM. */
+  .hm-ws-topbar__center,
+  .hm-ws-topbar__left > *:not(.hm-ws-topbar__brand),
+  .hm-ws-topbar__nav > *:not(#header-actions) {
+    display: none;
+  }
+
+  .hm-ws-footer {
+    display: none;
+  }
+
+  :root[data-design='workspace'] .hm-canvas {
+    padding: 12px 16px calc(24px + var(--hm-tabbar-height) + var(--hm-safe-bottom));
+    gap: 16px;
+  }
+
+  :root[data-design='workspace'] .hm-input,
+  :root[data-design='workspace'] .hm-textarea {
+    font-size: 16px;
+  }
+
+  :root[data-design='workspace'] .hm-btn,
+  :root[data-design='workspace'] .hm-btn--sm {
+    height: auto;
+    min-height: var(--hm-touch-min);
+  }
+
+  :root[data-design='workspace'] .hm-table-container {
+    padding: 12px 0 0;
+  }
+}

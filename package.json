@@ -1,6 +1,6 @@
 {
   "name": "@bloodheaven/frontend-shared",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Shared Nuxt-layer BloodHeaven: canonical UI-primitives design-system (.hm-*)",
   "type": "module",
   "private": false,
@@ -8,6 +8,7 @@
     "assets",
     "components",
     "composables",
+    "designs",
     "pages",
     "theme",
     "public",
@@ -22,7 +23,8 @@
     "./components/*": "./components/*",
     "./composables/*": "./composables/*",
     "./pages/*": "./pages/*",
-    "./theme/*": "./theme/*"
+    "./theme/*": "./theme/*",
+    "./designs/*": "./designs/*"
   },
   "peerDependencies": {
     "@nuxt/ui": "^4.11.0",

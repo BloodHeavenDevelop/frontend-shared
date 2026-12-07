@@ -218,7 +218,9 @@ so once you remove the local `components/ui` those imports break. Two options:
 
 ## Themes — since v0.16.0
 
-The palette and the typefaces are a **theme**: a block of `--hm-*` values under
+The palette and the typefaces are a **theme** — one of the two look-and-feel axes; the
+other, what the page is made of, is the **design** (next section). The two are
+independent: any theme works with any design. A theme is a block of `--hm-*` values under
 `:root[data-theme='<id>']` in `assets/styles/themes/<id>.css`, imported by `hm-base.css`.
 Every rule in `hm-base.css` and every `components/ui/*` style reads colour and type only
 through these tokens (no literal `rgba(…)`/hex outside the theme files — a tint is
@@ -257,9 +259,95 @@ closes `<UiAppFooter>`'s right column and the phone nav sheet's status row.
 `nocturne.css`), `@import` it in `hm-base.css` next to the others, add it to `THEMES`
 in `theme/registry.ts`. Nothing else changes.
 
+> The boot script itself now lives in `theme/boot.ts` (it sets the theme *and* the
+> design); `registry.ts`'s `themeCookieDomain` / `THEME_COOKIE_MAX_AGE` are kept as
+> deprecated aliases of `theme/preference.ts`.
+
 **In the applications:** a colour in an app's own styles must be a token too, or it stays
 dark under Daylight. The `spa-loading-template.html` splash, which renders before any
 stylesheet, carries its own `html[data-theme='daylight']` colours.
+
+## Designs — since v0.18.0
+
+A **design** is the second look-and-feel axis next to the theme (palette): the shell
+layout, the geometry, the density and — where it needs to — its own markup of a
+component. Any design works with any theme (`data-design` × `data-theme` on `<html>`).
+
+| Design | Id | What it is |
+| --- | --- | --- |
+| **Terminal** | `terminal` | The original command-center look of `DESIGN_MANIFEST.md`: top header, footer, 8 px bezel, grid overlay, tracked-out capitals. The default and the fallback of every component. |
+| **Workspace** | `workspace` | A calm product back-office (`DESIGN_MANIFEST_WORKSPACE.md`): left sidebar with the navigation and the footer's status, slim sticky top bar, no bezel or grid, sans-serif, sentence case, larger radii, soft shadows. |
+
+Previews: `previews/designs/<design>-<theme>.png`, `<design>-mobile.png`.
+
+A design is three things:
+
+1. **CSS** — `assets/styles/designs/<id>.css`, imported by `hm-base.css` after the themes:
+   design tokens (`--hm-ws-*` for Workspace) and overrides of the `.hm-*` primitives
+   scoped to `:root[data-design='<id>']`. Applications use `.hm-card`, `.hm-input`,
+   `.hm-section-title`, … directly in their pages, so this is what restyles them. The
+   scoped selector out-ranks `hm-base.css` *and* a component's scoped `[data-v-…]` rule;
+   it also out-ranks `hm-base.css`'s phone block, so a design restates its phone values in
+   its own `@media (max-width: 768px)` block. Colours stay palette tokens only.
+   Terminal has no file — it is `hm-base.css` itself.
+2. **Implementations** — `designs/<id>/<Name>.vue`, for the components whose markup
+   differs. Their public `components/ui/<Name>/<Name>.vue` is a dispatcher:
+
+   ```vue
+   <script lang="ts">
+   import Terminal from '../../../designs/terminal/Button.vue';
+   import Workspace from '../../../designs/workspace/Button.vue';
+   import { defineDesignComponent } from '../../../theme/design-component';
+
+   export default defineDesignComponent('UiButton', { terminal: Terminal, workspace: Workspace });
+   </script>
+   ```
+
+   The dispatcher forwards props, `v-model`, listeners, `class`/`style`, slots and the
+   `defineExpose`d API, and is typed as the terminal implementation — so `<UiButton>` and
+   `#shared-ui/Button/Button.vue` keep their names, paths and prop types. Every
+   implementation must accept exactly the terminal API. A design without an
+   implementation renders the terminal one. `types.ts` stay in `components/ui/<Name>/`.
+   `designs/` is outside `components/`, so Nuxt does not auto-import the implementations.
+   Dispatched today: `AppLayout`, `AppHeader`, `AppFooter`, `AppBody`, `Button`,
+   `IconButton`, `Badge`, `SegmentedControl`, `PopupBox`, `Toast`. Everything else
+   (`Table`, the form controls, …) has one implementation, restyled by the design's CSS.
+3. **Registry entry** — `theme/designs.ts` (`DESIGNS`, `DEFAULT_DESIGN = 'terminal'`).
+
+`useDesign()` (auto-imported) returns `{ design, current, designs, setDesign }`. Storage is
+the theme's: a `bh-design` cookie on the platform's parent domain plus `localStorage`
+(`theme/preference.ts`), and the boot script (`theme/boot.ts`) puts `data-design` on
+`<html>` before the first paint. Because a design changes markup, the state is right before
+the first render: on the server it is read from the request's cookie (SSR pages hydrate
+without a mismatch), on a client-rendered page from `data-design`. Switching re-mounts the
+dispatched components in the new design (their local state resets).
+
+`<UiDesignSwitcher>` is the `design: <name>` pill. `<UiAppLayout>` / `<UiAppFooter>` show it
+next to the theme pill (props `designSwitcher` — default `true` — and `designLabel`);
+`<UiMobileNav>` takes the same props for its sheet. Applications need no change; pass
+`design-label` to translate the word.
+
+**Workspace shell slots.** `<UiAppLayout>`'s props and slots are the same in both designs;
+in Workspace they land elsewhere: `logo` and `header-left` in the sidebar head, `header-nav`
+after the sidebar entries, `header-center` / `header-account` / `header-end` and
+`#header-actions` in the top bar, `footer-*` at the sidebar foot. Nav groups are
+collapsible sidebar sections. The sidebar collapses to initials with its edge toggle.
+Below 768 px the sidebar goes and `<UiMobileNav>` works as in Terminal.
+
+**Adding a design:** add the id to `DesignId`/`DESIGNS` in `theme/designs.ts`, write
+`assets/styles/designs/<id>.css` and `@import` it in `hm-base.css`, and add
+`designs/<id>/<Name>.vue` plus the key in the dispatchers you want to re-mark-up (the
+`Implementations` type makes every non-default key optional).
+
+**Adding an implementation for an existing component:** if the component is not yet a
+dispatcher, `git mv` it to `designs/terminal/<Name>.vue` (rewrite its relative imports to
+`../../components/ui/…`), replace `components/ui/<Name>/<Name>.vue` with a dispatcher, then
+add `designs/<id>/<Name>.vue`. Inside an implementation, other ui components are imported
+through their **dispatchers**, never another design's implementation.
+
+**In the applications:** the `spa-loading-template.html` splash renders before any
+stylesheet; for Workspace it should drop the bezel and grid under
+`html[data-design='workspace']`.
 
 ## Application shell — since v0.16.0
 

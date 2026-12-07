@@ -18,15 +18,15 @@
 // (composables, stores, utils, types, constants, services). In a Nuxt layer these
 // `~` aliases resolve against the CONSUMING app, so every app that extends this
 // layer must provide them. See README.md → "Контракт приложения".
-import { THEME_BOOT_SCRIPT } from './theme/registry';
+import { BOOT_SCRIPT } from './theme/boot';
 
 export default defineNuxtConfig({
-  // The stored colour theme goes on <html> before the first paint — see
-  // theme/registry.ts. Nuxt merges `app.head` across layers, so applications
+  // The stored palette and design go on <html> before the first paint — see
+  // theme/boot.ts. Nuxt merges `app.head` across layers, so applications
   // get this without listing it.
   app: {
     head: {
-      script: [{ key: 'hm-theme-boot', innerHTML: THEME_BOOT_SCRIPT, tagPosition: 'head' }],
+      script: [{ key: 'hm-theme-boot', innerHTML: BOOT_SCRIPT, tagPosition: 'head' }],
     },
   },
 

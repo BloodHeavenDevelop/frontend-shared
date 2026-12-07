@@ -38,6 +38,11 @@
 @import './themes/nocturne.css';
 @import './themes/daylight.css';
 
+/* Designs — the other look-and-feel axis: `:root[data-design='<id>']` rules over the
+   `.hm-*` primitives and the design's own shell classes. Terminal is this file itself
+   (no import); see theme/designs.ts. */
+@import './designs/workspace.css';
+
 /* Tailwind 4 discovers the classes it must generate by scanning source files, and
    it deliberately skips `node_modules` — which is exactly where this layer lands in
    every consuming app. Without this the utilities used inside `components/ui/*`
@@ -48,6 +53,7 @@
    controls come out unstyled. */
 @source '../../components';
 @source '../../pages';
+@source '../../designs';
 @source '../../app.config.ts';
 
 /* The `hm-*` Tailwind colour scale, so `bg-hm-surface` / `text-hm-muted` /

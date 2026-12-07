@@ -51,8 +51,18 @@ Tailwind Variants (`slots`/`variants`), и мержатся поверх биб�
   Вне файлов тем никаких литеральных `rgba(…)`/hex в `hm-base.css` и `components/ui/*` —
   только токены, оттенок = `color-mix(in srgb, var(--hm-accent) 30%, transparent)`.
   Выбор темы — `useTheme()` / `<UiThemeSwitcher>`, см. README → Themes.
+- **Дизайны.** Вторая ось, независимая от палитры: `data-design` на `<html>`
+  (`terminal` — по умолчанию и фолбэк, `workspace`), реестр `theme/designs.ts`, выбор —
+  `useDesign()` / `<UiDesignSwitcher>`. CSS дизайна — `assets/styles/designs/<id>.css`,
+  все правила под `:root[data-design='<id>']`, цвета только токенами палитры, мобильные
+  значения — в собственном `@media`-блоке файла дизайна. Если у дизайна другая разметка
+  компонента — реализация в `designs/<id>/<Name>.vue`, а `components/ui/<Name>/<Name>.vue`
+  становится диспетчером `defineDesignComponent` (`theme/design-component.ts`); API всех
+  реализаций = API terminal-реализации, `types.ts` остаются в `components/ui/<Name>/`.
+  Внутри реализаций другие ui-компоненты импортируются через **диспетчеры**
+  (`../../components/ui/X/X.vue`). См. README → Designs.
 - **Каркас приложения** (хэдер, тело, футер, мобильная навигация) — `<UiAppLayout>`
-  (`AppHeader`/`AppBody`/`AppFooter`). Лэйаут приложения только наполняет его данными и
+  (`AppHeader`/`AppBody`/`AppFooter`; в Workspace — сайдбар + топбар, те же пропсы и слоты). Лэйаут приложения только наполняет его данными и
   слотами; свою разметку `.hm-header`/`.hm-footer` в приложениях не держим.
 - При расхождении версий между фронтами канон определяется по DESIGN_MANIFEST.md.
 - Любой апдейт сущностей в UI — через amqp на messengers-gateway (см. корневой CLAUDE.md).

@@ -1,20 +1,8 @@
-<script setup lang="ts">
-import type { BadgeVariant } from '../Badge/types';
+<script lang="ts">
+import Terminal from '../../../designs/terminal/Badge.vue';
+import Workspace from '../../../designs/workspace/Badge.vue';
+import { defineDesignComponent } from '../../../theme/design-component';
 
-interface Props {
-  variant?: BadgeVariant;
-}
-
-withDefaults(defineProps<Props>(), {
-  variant: 'custom',
-});
+// One public `<UiBadge>`, one implementation per design — see theme/design-component.ts.
+export default defineDesignComponent('UiBadge', { terminal: Terminal, workspace: Workspace });
 </script>
-
-<template>
-  <span
-    class="hm-badge"
-    :class="[`hm-badge--${variant}`]"
-  >
-    <slot />
-  </span>
-</template>
